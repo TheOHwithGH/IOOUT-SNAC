@@ -216,36 +216,6 @@ window.addEventListener("DOMContentLoaded", function() {
 <!-- HTML 112026 -->
 //************ 3  *****************
 
-
-function fetchGpsNow() {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) {
-      resolve("ไม่ได้เปิดพิกัด");
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const coords = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
-        window.userGpsLocation = coords;
-        userGpsLocation = coords;
-        resolve(coords);
-      },
-      () => {
-        window.userGpsLocation = "ไม่ได้เปิดพิกัด";
-        userGpsLocation = "ไม่ได้เปิดพิกัด";
-        resolve("ไม่ได้เปิดพิกัด");
-      },
-      {
-        enableHighAccuracy: false,
-        timeout: 10000,
-        maximumAge: 60000
-      }
-    );
-  });
-}
-
-
 function openRealtimeMonitor() {
     var monitorBox = document.getElementById("realtime-monitor-box");
     if (monitorBox) monitorBox.style.setProperty("display", "flex", "important");
@@ -452,7 +422,7 @@ function validateEmployeeFcode(el) {
                       },
                     {
                         enableHighAccuracy: true,
-                        timeout: 15000,
+                        timeout: 1000,
                         maximumAge: 0
                     }
                     );
@@ -770,6 +740,33 @@ function closeModal() {
 }
 
 // --- ฟังก์ชันส่งข้อมูลเข้า Google Sheets (เชื่อมกับระบบ Modal โหลดดิ้ง & สำเร็จเดิม) ---
+function getGpsForSubmit() {
+    return new Promise((resolve) => {
+        if (!navigator.geolocation) {
+            resolve(window.userGpsLocation || userGpsLocation || "ไม่ได้เปิดพิกัด");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const coords = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+                window.userGpsLocation = coords;
+                userGpsLocation = coords;
+                resolve(coords);
+            },
+            () => {
+                const fallback = window.userGpsLocation || userGpsLocation || "ไม่ได้เปิดพิกัด";
+                resolve(fallback);
+            },
+            {
+                enableHighAccuracy: false,
+                timeout: 10000,
+                maximumAge: 60000
+            }
+        );
+    });
+}
+
 async function sendToSheet(status) {
     let currentModalArea = document.getElementById('modal-content-area');
     if (currentModalArea) {
